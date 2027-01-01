@@ -1,6 +1,7 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/wind_zone.tscn" id="2"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_1"]
 size = Vector3(40, 1, 40)
@@ -24,3 +25,7 @@ shape = SubResource("BoxShape3D_1")
 
 [node name="Player" parent="." instance=ExtResource("1")]
 position = Vector3(0, 1.5, 5)
+
+[node name="WindZoneTest" parent="." instance=ExtResource("2")]
+position = Vector3(0, 1.5, -5)
+force = Vector3(6, 0, -10)
