@@ -5,6 +5,7 @@ extends CharacterBody3D
 @export var gravity := 20.0
 @export var glide_fall_speed := 2.0
 @export var max_jumps := 2
+@export var fall_respawn_y := -20.0
 
 const MOUSE_SENSITIVITY := 0.003
 const PITCH_MIN := deg_to_rad(-60.0)
@@ -14,11 +15,23 @@ const PITCH_MAX := deg_to_rad(10.0)
 @onready var spring_arm: SpringArm3D = $CameraPivot/SpringArm3D
 
 var jumps_remaining := 0
+var last_checkpoint_position: Vector3
 
 
 func _ready() -> void:
 	add_to_group("player")
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	jumps_remaining = max_jumps
+	last_checkpoint_position = global_position
+
+
+func set_checkpoint(checkpoint_position: Vector3) -> void:
+	last_checkpoint_position = checkpoint_position
+
+
+func respawn() -> void:
+	global_position = last_checkpoint_position
+	velocity = Vector3.ZERO
 	jumps_remaining = max_jumps
 
 
@@ -39,6 +52,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if global_position.y < fall_respawn_y:
+		respawn()
+		return
+
 	var on_floor := is_on_floor()
 	if on_floor:
 		jumps_remaining = max_jumps
