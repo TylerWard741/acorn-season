@@ -1,0 +1,156 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/ending.gd" id="1"]
+
+[sub_resource type="Environment" id="Environment_1"]
+background_mode = 1
+background_color = Color(0.85, 0.87, 0.92, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.9, 0.9, 0.95, 1)
+ambient_light_energy = 0.85
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_Mound"]
+top_radius = 0.2
+bottom_radius = 2.2
+height = 1.6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_Mound"]
+albedo_color = Color(0.42, 0.3, 0.18, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_Hole"]
+radius = 0.6
+height = 1.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_Hole"]
+albedo_color = Color(0.05, 0.04, 0.03, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_Snow"]
+radius = 0.05
+height = 0.1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_Snow"]
+albedo_color = Color(1, 1, 1, 1)
+
+[node name="Ending" type="Node3D"]
+script = ExtResource("1")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_1")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-45, -30, 0)
+shadow_enabled = true
+
+[node name="Camera3D" type="Camera3D" parent="."]
+position = Vector3(0, 2.5, 6)
+current = true
+
+[node name="Mound" type="MeshInstance3D" parent="."]
+mesh = SubResource("CylinderMesh_Mound")
+surface_material_override/0 = SubResource("StandardMaterial3D_Mound")
+
+[node name="EntranceHole" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.9, 1.8)
+scale = Vector3(1, 0.6, 0.5)
+mesh = SubResource("SphereMesh_Hole")
+surface_material_override/0 = SubResource("StandardMaterial3D_Hole")
+
+[node name="AcornPile" type="Node3D" parent="."]
+position = Vector3(0, 0.8, 2.0)
+
+[node name="SnowParticles" type="CPUParticles3D" parent="."]
+position = Vector3(0, 6, 0)
+emitting = true
+amount = 150
+lifetime = 4.0
+emission_shape = 3
+emission_box_extents = Vector3(6, 0.5, 6)
+direction = Vector3(0, -1, 0)
+spread = 10.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 1.5
+initial_velocity_max = 2.5
+mesh = SubResource("SphereMesh_Snow")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+
+[node name="EndingControl" type="Control" parent="CanvasLayer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CenterContainer" type="CenterContainer" parent="CanvasLayer/EndingControl"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/EndingControl/CenterContainer"]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="CanvasLayer/EndingControl/CenterContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
+text = "Burrow stocked for winter."
+
+[node name="AcornCountLabel" type="Label" parent="CanvasLayer/EndingControl/CenterContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+text = ""
+
+[node name="CreditsControl" type="Control" parent="CanvasLayer"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CenterContainer" type="CenterContainer" parent="CanvasLayer/CreditsControl"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/CreditsControl/CenterContainer"]
+layout_mode = 2
+
+[node name="Line1" type="Label" parent="CanvasLayer/CreditsControl/CenterContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+horizontal_alignment = 1
+text = "Acorn Season"
+
+[node name="Line2" type="Label" parent="CanvasLayer/CreditsControl/CenterContainer/VBoxContainer"]
+layout_mode = 2
+horizontal_alignment = 1
+text = "A solo game by Tyler Ward"
+
+[node name="Line3" type="Label" parent="CanvasLayer/CreditsControl/CenterContainer/VBoxContainer"]
+layout_mode = 2
+horizontal_alignment = 1
+text = "Made with Godot 4"
+
+[node name="Line4" type="Label" parent="CanvasLayer/CreditsControl/CenterContainer/VBoxContainer"]
+layout_mode = 2
+horizontal_alignment = 1
+text = "Thanks for playing!"
+
+[node name="CreditsAcornLabel" type="Label" parent="CanvasLayer/CreditsControl/CenterContainer/VBoxContainer"]
+layout_mode = 2
+horizontal_alignment = 1
+text = ""
+
+[node name="CreditsTimer" type="Timer" parent="."]
+wait_time = 4.0
+one_shot = true
