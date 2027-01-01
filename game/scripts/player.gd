@@ -9,6 +9,8 @@ extends CharacterBody3D
 @export var wind_ramp_speed := 20.0
 @export var slippery_acceleration := 20.0
 @export var slippery_turn_acceleration := 60.0
+@export var air_acceleration := 20.0
+@export var air_drag := 4.0
 
 const MOUSE_SENSITIVITY := 0.003
 const PITCH_MIN := deg_to_rad(-60.0)
@@ -18,6 +20,7 @@ const PITCH_MAX := deg_to_rad(10.0)
 @onready var spring_arm: SpringArm3D = $CameraPivot/SpringArm3D
 
 var jumps_remaining := 0
+var was_on_floor := true
 var last_checkpoint_position: Vector3
 var wind_force := Vector3.ZERO
 var target_wind_force := Vector3.ZERO
@@ -76,6 +79,11 @@ func _physics_process(delta: float) -> void:
 		jumps_remaining = max_jumps
 	else:
 		velocity.y -= gravity * delta
+		if was_on_floor:
+			# Walked off a ledge without jumping - that counts as having used the
+			# ground jump already, so only the single midair jump remains.
+			jumps_remaining = min(jumps_remaining, max_jumps - 1)
+	was_on_floor = on_floor
 
 	var is_gliding := (
 		not on_floor
@@ -102,7 +110,17 @@ func _physics_process(delta: float) -> void:
 	var target_velocity_x := move_dir.x * speed + wind_force.x
 	var target_velocity_z := move_dir.z * speed + wind_force.z
 
-	if traction >= 1.0:
+	if not on_floor:
+		# Airborne: momentum carries, but isn't permanent. Input gradually steers
+		# it; with no input, it slowly bleeds off toward zero instead of either
+		# snapping to zero or lasting forever.
+		if move_dir.length() > 0.0:
+			velocity.x = move_toward(velocity.x, target_velocity_x, air_acceleration * delta)
+			velocity.z = move_toward(velocity.z, target_velocity_z, air_acceleration * delta)
+		else:
+			velocity.x = move_toward(velocity.x, wind_force.x, air_drag * delta)
+			velocity.z = move_toward(velocity.z, wind_force.z, air_drag * delta)
+	elif traction >= 1.0:
 		velocity.x = target_velocity_x
 		velocity.z = target_velocity_z
 	else:
