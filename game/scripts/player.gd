@@ -1,8 +1,11 @@
 extends CharacterBody3D
 
-const SPEED := 6.0
-const JUMP_VELOCITY := 9.0
-const GRAVITY := 20.0
+@export var speed := 6.0
+@export var jump_velocity := 9.0
+@export var gravity := 20.0
+@export var glide_fall_speed := 2.0
+@export var max_jumps := 2
+
 const MOUSE_SENSITIVITY := 0.003
 const PITCH_MIN := deg_to_rad(-60.0)
 const PITCH_MAX := deg_to_rad(10.0)
@@ -10,9 +13,12 @@ const PITCH_MAX := deg_to_rad(10.0)
 @onready var camera_pivot: Node3D = $CameraPivot
 @onready var spring_arm: SpringArm3D = $CameraPivot/SpringArm3D
 
+var jumps_remaining := 0
+
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	jumps_remaining = max_jumps
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -32,11 +38,23 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if not is_on_floor():
-		velocity.y -= GRAVITY * delta
+	var on_floor := is_on_floor()
+	if on_floor:
+		jumps_remaining = max_jumps
+	else:
+		velocity.y -= gravity * delta
 
-	if Input.is_action_just_pressed("jump") and is_on_floor():
-		velocity.y = JUMP_VELOCITY
+	var is_gliding := (
+		not on_floor
+		and velocity.y < 0.0
+		and Input.is_action_pressed("glide")
+	)
+	if is_gliding:
+		velocity.y = max(velocity.y, -glide_fall_speed)
+
+	if Input.is_action_just_pressed("jump") and jumps_remaining > 0:
+		velocity.y = jump_velocity
+		jumps_remaining -= 1
 
 	var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var forward := -camera_pivot.global_transform.basis.z
@@ -46,7 +64,7 @@ func _physics_process(delta: float) -> void:
 	if move_dir.length() > 0.0:
 		move_dir = move_dir.normalized()
 
-	velocity.x = move_dir.x * SPEED
-	velocity.z = move_dir.z * SPEED
+	velocity.x = move_dir.x * speed
+	velocity.z = move_dir.z * speed
 
 	move_and_slide()
