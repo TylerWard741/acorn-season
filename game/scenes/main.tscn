@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/wind_zone.tscn" id="2"]
@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/slippery_zone.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/water_hazard.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://scenes/rabbit.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/crumbling_platform.tscn" id="7"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_1"]
 size = Vector3(40, 1, 40)
@@ -48,3 +49,6 @@ cycle_duration = 6.0
 
 [node name="RabbitTest" parent="." instance=ExtResource("6")]
 position = Vector3(-10, 0.75, 15)
+
+[node name="CrumblingPlatformTest" parent="." instance=ExtResource("7")]
+position = Vector3(10, 1, 15)
