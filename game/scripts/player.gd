@@ -10,6 +10,7 @@ extends CharacterBody3D
 @export var slippery_acceleration := 20.0
 @export var slippery_turn_acceleration := 60.0
 @export var air_acceleration := 20.0
+@export var air_drag := 4.0
 
 const MOUSE_SENSITIVITY := 0.003
 const PITCH_MIN := deg_to_rad(-60.0)
@@ -110,11 +111,15 @@ func _physics_process(delta: float) -> void:
 	var target_velocity_z := move_dir.z * speed + wind_force.z
 
 	if not on_floor:
-		# Airborne: momentum carries. Input gradually steers it; with no input,
-		# horizontal velocity is left untouched rather than snapping to zero.
+		# Airborne: momentum carries, but isn't permanent. Input gradually steers
+		# it; with no input, it slowly bleeds off toward zero instead of either
+		# snapping to zero or lasting forever.
 		if move_dir.length() > 0.0:
 			velocity.x = move_toward(velocity.x, target_velocity_x, air_acceleration * delta)
 			velocity.z = move_toward(velocity.z, target_velocity_z, air_acceleration * delta)
+		else:
+			velocity.x = move_toward(velocity.x, wind_force.x, air_drag * delta)
+			velocity.z = move_toward(velocity.z, wind_force.z, air_drag * delta)
 	elif traction >= 1.0:
 		velocity.x = target_velocity_x
 		velocity.z = target_velocity_z
