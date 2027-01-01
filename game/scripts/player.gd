@@ -16,6 +16,7 @@ const PITCH_MAX := deg_to_rad(10.0)
 
 var jumps_remaining := 0
 var last_checkpoint_position: Vector3
+var wind_force := Vector3.ZERO
 
 
 func _ready() -> void:
@@ -34,6 +35,10 @@ func respawn() -> void:
 	global_position = last_checkpoint_position
 	velocity = Vector3.ZERO
 	jumps_remaining = max_jumps
+
+
+func set_wind_force(force: Vector3) -> void:
+	wind_force = force
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -83,7 +88,7 @@ func _physics_process(delta: float) -> void:
 	if move_dir.length() > 0.0:
 		move_dir = move_dir.normalized()
 
-	velocity.x = move_dir.x * speed
-	velocity.z = move_dir.z * speed
+	velocity.x = move_dir.x * speed + wind_force.x
+	velocity.z = move_dir.z * speed + wind_force.z
 
 	move_and_slide()
