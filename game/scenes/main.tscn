@@ -1,8 +1,9 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/wind_zone.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/owl.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/slippery_zone.tscn" id="4"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_1"]
 size = Vector3(40, 1, 40)
@@ -33,3 +34,6 @@ force = Vector3(6, 0, -10)
 
 [node name="OwlTest" parent="." instance=ExtResource("3")]
 position = Vector3(10, 1.5, 5)
+
+[node name="SlipperyZoneTest" parent="." instance=ExtResource("4")]
+position = Vector3(-10, 0.75, 5)

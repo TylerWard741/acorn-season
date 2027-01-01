@@ -7,6 +7,7 @@ extends CharacterBody3D
 @export var max_jumps := 2
 @export var fall_respawn_y := -20.0
 @export var wind_ramp_speed := 20.0
+@export var slippery_acceleration := 10.0
 
 const MOUSE_SENSITIVITY := 0.003
 const PITCH_MIN := deg_to_rad(-60.0)
@@ -19,6 +20,7 @@ var jumps_remaining := 0
 var last_checkpoint_position: Vector3
 var wind_force := Vector3.ZERO
 var target_wind_force := Vector3.ZERO
+var traction := 1.0
 
 
 func _ready() -> void:
@@ -41,6 +43,10 @@ func respawn() -> void:
 
 func set_wind_force(force: Vector3) -> void:
 	target_wind_force = force
+
+
+func set_traction(value: float) -> void:
+	traction = value
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -92,7 +98,14 @@ func _physics_process(delta: float) -> void:
 	if move_dir.length() > 0.0:
 		move_dir = move_dir.normalized()
 
-	velocity.x = move_dir.x * speed + wind_force.x
-	velocity.z = move_dir.z * speed + wind_force.z
+	var target_velocity_x := move_dir.x * speed + wind_force.x
+	var target_velocity_z := move_dir.z * speed + wind_force.z
+
+	if traction >= 1.0:
+		velocity.x = target_velocity_x
+		velocity.z = target_velocity_z
+	else:
+		velocity.x = move_toward(velocity.x, target_velocity_x, slippery_acceleration * delta)
+		velocity.z = move_toward(velocity.z, target_velocity_z, slippery_acceleration * delta)
 
 	move_and_slide()
