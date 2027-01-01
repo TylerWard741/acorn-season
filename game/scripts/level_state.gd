@@ -9,12 +9,26 @@ signal level_completed(success: bool)
 
 var acorn_count: int = 0
 var quota: int = 0
+var acorn_drop_amount: int = 2
+
+var _player: Node = null
 
 
 func reset(new_quota: int) -> void:
 	acorn_count = 0
 	quota = new_quota
 	acorn_collected.emit(acorn_count, quota)
+
+
+func register_player(player: Node) -> void:
+	_player = player
+
+
+func apply_hazard_hit() -> void:
+	acorn_count = max(0, acorn_count - acorn_drop_amount)
+	acorn_collected.emit(acorn_count, quota)
+	if _player and _player.has_method("respawn"):
+		_player.respawn()
 
 
 func collect_acorn() -> void:
