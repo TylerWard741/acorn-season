@@ -20,6 +20,7 @@ var last_checkpoint_position: Vector3
 
 func _ready() -> void:
 	add_to_group("player")
+	LevelState.register_player(self)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	jumps_remaining = max_jumps
 	last_checkpoint_position = global_position
