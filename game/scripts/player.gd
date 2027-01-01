@@ -6,6 +6,7 @@ extends CharacterBody3D
 @export var glide_fall_speed := 2.0
 @export var max_jumps := 2
 @export var fall_respawn_y := -20.0
+@export var wind_ramp_speed := 20.0
 
 const MOUSE_SENSITIVITY := 0.003
 const PITCH_MIN := deg_to_rad(-60.0)
@@ -17,6 +18,7 @@ const PITCH_MAX := deg_to_rad(10.0)
 var jumps_remaining := 0
 var last_checkpoint_position: Vector3
 var wind_force := Vector3.ZERO
+var target_wind_force := Vector3.ZERO
 
 
 func _ready() -> void:
@@ -38,7 +40,7 @@ func respawn() -> void:
 
 
 func set_wind_force(force: Vector3) -> void:
-	wind_force = force
+	target_wind_force = force
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -79,6 +81,8 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("jump") and jumps_remaining > 0:
 		velocity.y = jump_velocity
 		jumps_remaining -= 1
+
+	wind_force = wind_force.move_toward(target_wind_force, wind_ramp_speed * delta)
 
 	var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var forward := -camera_pivot.global_transform.basis.z
