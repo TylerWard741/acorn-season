@@ -154,3 +154,4 @@ position = Vector3(-3, 3.2, -70)
 position = Vector3(0, 3.2, -82)
 
 [connection signal="body_entered" from="ExitZone" to="ExitZone" method="_on_body_entered"]
+[connection signal="body_exited" from="ExitZone" to="ExitZone" method="_on_body_exited"]
