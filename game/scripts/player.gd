@@ -7,7 +7,8 @@ extends CharacterBody3D
 @export var max_jumps := 2
 @export var fall_respawn_y := -20.0
 @export var wind_ramp_speed := 20.0
-@export var slippery_acceleration := 10.0
+@export var slippery_acceleration := 20.0
+@export var slippery_turn_acceleration := 60.0
 
 const MOUSE_SENSITIVITY := 0.003
 const PITCH_MIN := deg_to_rad(-60.0)
@@ -105,7 +106,13 @@ func _physics_process(delta: float) -> void:
 		velocity.x = target_velocity_x
 		velocity.z = target_velocity_z
 	else:
-		velocity.x = move_toward(velocity.x, target_velocity_x, slippery_acceleration * delta)
-		velocity.z = move_toward(velocity.z, target_velocity_z, slippery_acceleration * delta)
+		# traction scales the catch-up rate, so a lower value (set by a slippery
+		# zone) means a longer slide - traction 1.0 always bypasses this entirely.
+		# Actively steering uses a faster rate than coasting to a stop, since
+		# reversing direction covers twice the speed range a stop does.
+		var base_rate := slippery_turn_acceleration if move_dir.length() > 0.0 else slippery_acceleration
+		var catch_up_rate := base_rate * traction
+		velocity.x = move_toward(velocity.x, target_velocity_x, catch_up_rate * delta)
+		velocity.z = move_toward(velocity.z, target_velocity_z, catch_up_rate * delta)
 
 	move_and_slide()
