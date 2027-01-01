@@ -1,5 +1,7 @@
 extends CharacterBody3D
 
+signal respawned
+
 @export var speed := 6.0
 @export var jump_velocity := 9.0
 @export var gravity := 20.0
@@ -43,6 +45,7 @@ func respawn() -> void:
 	global_position = last_checkpoint_position
 	velocity = Vector3.ZERO
 	jumps_remaining = max_jumps
+	respawned.emit()
 
 
 func set_wind_force(force: Vector3) -> void:
